@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZWatch | Operational Monitoring & Analytics</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0078d4;
+            --bg-light: #f3f2f1;
+            --text-dark: #323130;
+            --white: #ffffff;
+            --danger: #d13438;
+            --warning: #ffb900;
+            --success: #107c10;
+            --sidebar-bg: #201f1e;
+            --azure-edge: #00188f;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); display: flex; min-height: 100vh; overflow: hidden; }
+
+        /* Sidebar Customization */
+        aside { width: 260px; background-color: var(--sidebar-bg); color: var(--white); padding: 20px 0; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo { padding: 0 20px 30px; font-size: 1.4rem; font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        nav ul { list-style: none; }
+        nav ul li { padding: 12px 20px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 12px; color: #d2d0ce; }
+        nav ul li:hover { background-color: #323130; color: var(--white); }
+        nav ul li.active { background-color: #3b3a39; color: var(--primary); border-left: 4px solid var(--primary); }
+
+        /* Main Content Area */
+        main { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+        header { background: var(--white); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+        .content-section { padding: 25px; display: none; animation: fadeIn 0.4s ease; }
+        .content-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Vision Feed Simulation */
+        .vision-container { background: #000; width: 100%; height: 400px; border-radius: 8px; position: relative; overflow: hidden; margin-top: 20px; border: 4px solid #323130; }
+        .scanning-line { position: absolute; width: 100%; height: 2px; background: rgba(0, 255, 0, 0.5); box-shadow: 0 0 15px #00ff00; top: 0; animation: scan 3s linear infinite; }
+        @keyframes scan { from { top: 0; } to { top: 100%; } }
+
+        /* Detection Boxes */
+        .det-box { position: absolute; border: 2px solid; border-radius: 2px; font-weight: bold; font-size: 11px; padding: 2px 5px; color: white; }
+        .det-human { border-color: #00ff00; top: 120px; left: 150px; width: 120px; height: 220px; background: rgba(0,255,0,0.1); }
+        .det-fraud { border-color: var(--danger); top: 80px; right: 100px; width: 180px; height: 140px; background: rgba(209, 52, 56, 0.2); animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* Grid Layout */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 25px; }
+        .card { background: var(--white); padding: 20px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .card h3 { font-size: 0.9rem; color: #605e5c; display: flex; align-items: center; gap: 8px; }
+        .card .value { font-size: 2rem; font-weight: bold; margin-top: 10px; }
+
+        .fraud-log { margin-top: 15px; border-left: 3px solid var(--danger); padding-left: 15px; background: #fff8f8; padding: 10px; }
+        
+        /* Analytics Chart Mockup */
+        .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 150px; margin-top: 20px; }
+        .bar { background: var(--primary); width: 40px; border-radius: 4px 4px 0 0; transition: 0.5s; position: relative; }
+        .bar:hover { filter: brightness(1.2); }
+        .bar span { position: absolute; top: -20px; width: 100%; text-align: center; font-size: 12px; }
+
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo"><i class="fas fa-eye"></i> OpsWatch AI</div>
+        <nav>
+            <ul>
+                <li class="nav-item active" onclick="showSection('live-vision', this)"><i class="fas fa-video"></i> Live Vision Feed</li>
+                <li class="nav-item" onclick="showSection('workforce', this)"><i class="fas fa-users-gear"></i> Workforce Analytics</li>
+                <li class="nav-item" onclick="showSection('fraud-center', this)"><i class="fas fa-shield-halved"></i> Fraud Detection</li>
+                <li class="nav-item" onclick="showSection('settings', this)"><i class="fas fa-microchip"></i> Edge Config</li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main>
+        <header>
+            <h2 id="page-title">Real-time Operational Monitoring</h2>
+            <div><span class="badge" style="background: var(--success); color: white; padding: 5px 10px; border-radius: 20px; font-size: 12px;">● Edge Node Online</span></div>
+        </header>
+
+        <section id="live-vision" class="content-section active">
+            <div class="stats-grid">
+                <div class="card">
+                    <h3><i class="fas fa-user-check"></i> Personnel in Yard</h3>
+                    <div class="value">42</div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-truck-ramp-box"></i> Active Loading</h3>
+                    <div class="value">3 Units</div>
+                </div>
+                <div class="card" style="border-right: 5px solid var(--danger);">
+                    <h3><i class="fas fa-triangle-exclamation"></i> Anomaly Alerts</h3>
+                    <div class="value" style="color: var(--danger);">2</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Azure IoT Edge Vision Feed - Yard Site B</h3>
+                <div class="vision-container">
+                    <div class="scanning-line"></div>
+                    <div class="det-box det-human">
+                        OPERATOR_ID: 9912<br>STATUS: PRODUCTIVE
+                    </div>
+                    <div class="det-box det-fraud">
+                        OBJECT: UNKNOWN TRUCK<br>ALERT: NO DIGITAL PERMIT
+                    </div>
+                    <div style="position: absolute; bottom: 15px; right: 15px; color: #00ff00; font-family: monospace; font-size: 12px; text-align: right;">
+                        FPS: 30.2 | LATENCY: 12ms<br>AZURE CUSTOM VISION V4.0
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="workforce" class="content-section">
+            <div class="card">
+                <h3>Productivity Score by Shift</h3>
+                <div class="bar-chart">
+                    <div class="bar" style="height: 80%;"><span>80%</span></div>
+                    <div class="bar" style="height: 95%;"><span>95%</span></div>
+                    <div class="bar" style="height: 60%; background: var(--warning);"><span>60%</span></div>
+                    <div class="bar" style="height: 88%;"><span>88%</span></div>
+                </div>
+                <p style="margin-top: 20px; font-size: 0.9rem; color: #605e5c;">Data dikalkulasi berdasarkan durasi keberadaan personel di zona kerja produktif vs zona istirahat.</p>
+            </div>
+        </section>
+
+        <section id="fraud-center" class="content-section">
+            <div class="card">
+                <h3 style="color: var(--danger);"><i class="fas fa-bolt"></i> Recent Fraud/Safety Alerts</h3>
+                <div class="fraud-log">
+                    <strong>[15:02] Unauthorized Yard Access</strong><br>
+                    Kendaraan tanpa plat nomor terdaftar terdeteksi di Yard Area C.
+                </div>
+                <div class="fraud-log" style="border-color: var(--warning); background: #fffdec; margin-top: 10px;">
+                    <strong>[14:45] PPE Violation</strong><br>
+                    Personel ID #8821 tidak menggunakan helm keselamatan di Lini Produksi 2.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function showSection(sectionId, element) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(s => s.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+
+            const titles = {
+                'live-vision': 'Real-time Operational Monitoring',
+                'workforce': 'Workforce Performance Analytics',
+                'fraud-center': 'Fraud & Safety Control Center',
+                'settings': 'Edge Gateway Configuration'
+            };
+            document.getElementById('page-title').innerText = titles[sectionId];
+        }
+    </script>
+</body>
+</html>
